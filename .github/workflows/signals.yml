@@ -1,1 +1,13 @@
-YAML
+{
+"name": "gold-signals",
+"on": {"schedule": [{"cron": "*/5 * * * 1-5"}], "workflow_dispatch": {}},
+"permissions": {"contents": "write"},
+"concurrency": {"group": "gold-signals", "cancel-in-progress": false},
+"jobs": {"run": {"runs-on": "ubuntu-latest", "steps": [
+{"uses": "actions/checkout@v4"},
+{"uses": "actions/setup-python@v5", "with": {"python-version": "3.12"}},
+{"run": "pip install requests pandas numpy"},
+{"run": "python gold_signals.py", "env": {"TWELVEDATA_KEY": "${{ secrets.TWELVEDATA_KEY }}", "NTFY_TOPIC": "${{ secrets.NTFY_TOPIC }}", "ACCOUNT_SIZE": "10000", "RISK_PCT": "0.25", "RR": "2.0"}},
+{"name": "save state", "run": "git config user.name signals-bot\ngit config user.email bot@users.noreply.github.com\ngit add state.json || true\ngit diff --cached --quiet || (git commit -m state && git push)"}
+]}}
+}
